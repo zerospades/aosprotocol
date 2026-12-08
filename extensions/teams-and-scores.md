@@ -92,19 +92,14 @@ whom stays the server's choice, as with any count.
 
 ### Objectives
 
-Objectives stay the base protocol's, between teams `0` and `1`, so only a map
-of two teams or more has them. A team past `1` holds no intel and captures no
+Objectives stay the base protocol's, between teams `0` and `1`, whether the
+Teams packet lists them or not: a player left off the scoreboard still carries
+intel and captures territory. A team past `1` holds no intel and captures no
 territory, and in [CTF State](../protocol075.md#ctf-state),
 [TC State](../protocol075.md#tc-state),
 [Move Object](../protocol075.md#move-object) and
 [Territory Capture](../protocol075.md#territory-capture) a team of `2` still
-means neutral. In `SOLO` and with one team, the server still sends the CTF or TC
-State the base protocol requires, with no territory in TC, but no
-[Intel Pickup](../protocol075.md#intel-pickup),
-[Intel Drop](../protocol075.md#intel-drop),
-[Intel Capture](../protocol075.md#intel-capture),
-[Territory Capture](../protocol075.md#territory-capture) or
-[Progress Bar](../protocol075.md#progress-bar).
+means neutral.
 
 ## Sub ID 1: Scores
 

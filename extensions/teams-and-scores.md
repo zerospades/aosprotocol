@@ -90,17 +90,6 @@ The players on team `0` take its colour and nothing else: a client treats every
 other player as an enemy, with no teammate name tag or map marker. Who can hurt
 whom stays the server's choice, as with any count.
 
-### Objectives
-
-Objectives stay the base protocol's, between teams `0` and `1`, whether the
-Teams packet lists them or not: a player left off the scoreboard still carries
-intel and captures territory. A team past `1` holds no intel and captures no
-territory, and in [CTF State](../protocol075.md#ctf-state),
-[TC State](../protocol075.md#tc-state),
-[Move Object](../protocol075.md#move-object) and
-[Territory Capture](../protocol075.md#territory-capture) a team of `2` still
-means neutral.
-
 ## Sub ID 1: Scores
 
 The target, and the scores that changed: all of them after State Data, as the

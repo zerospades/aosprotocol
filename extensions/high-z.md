@@ -70,7 +70,8 @@ A client's overhead map shows the map without them.
 
 The server never sends a client that did not negotiate High Z a block position
 above z `0`. Such a client would walk through these blocks, so a server that
-allows them does not let it play: it disconnects it, or keeps it on the
-spectators, and may tell it in chat to update.
+allows them does not let it play: it keeps it on the spectators, sends it no
+World Update and nothing about another player, does not let it join a team, and
+tells it in chat to update.
 
 See [Extensions](extension.md) for how the extension is negotiated.

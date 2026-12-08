@@ -13,31 +13,27 @@ scores set by the server, and the score that wins.
 
 | Sub ID | Name   | Direction        | Size        |
 |--------|--------|------------------|-------------|
-| 0      | Teams  | Server -> Client | `4+entries` |
+| 0      | Teams  | Server -> Client | variable    |
 | 1      | Scores | Server -> Client | `8+5n`      |
 
 `n` is the team entries plus the player entries.
 
 ## Sequence
 
-A client joining, or reloading after [Map Start](../protocol075.md#map-start-075),
-receives, in this order:
+Once per map, after [Map Start](../protocol075.md#map-start-075), the server
+sends the [Teams packet](#sub-id-0-teams), and after
+[State Data](../protocol075.md#state-data) one
+[Scores packet](#sub-id-1-scores) with the target and every player and team
+score not at `0`. It leaves out a packet that would carry only defaults.
 
-1. before [State Data](../protocol075.md#state-data) and any
-   [Existing Player](../protocol075.md#existing-player), when the extension is
-   negotiated by then: the [Teams packet](#sub-id-0-teams);
-2. the base protocol's Existing Player for every player, then State Data;
-3. after State Data: one [Scores packet](#sub-id-1-scores) with the target and
-   every player and team score not at `0`.
+The Teams packet goes before State Data and any
+[Existing Player](../protocol075.md#existing-player) when the extension is
+negotiated by then. Otherwise both packets go as soon as it is: a client
+applies a Teams packet whenever it arrives. On negotiating the extension,
+before any of its packets, a client sets every score and the target to `0`.
 
-The server leaves out a packet that would carry only defaults. During the game
-only the Scores packet is sent, when a score or the target changes, and takes
-effect at once.
-
-The extension may be negotiated after State Data has gone. The server then
-sends what steps 1 and 3 would have, as soon as it is, and a client applies a
-Teams packet whenever it arrives. On negotiating the extension, before any of
-its packets, a client sets every score and the target to `0`.
+During the game only the Scores packet is sent, when a score or the target
+changes, and takes effect at once.
 
 ## Sub ID 0: Teams
 
@@ -81,7 +77,7 @@ arrives first. A client that negotiates the extension accepts any count; how its
 scoreboard lays out many teams is its own choice.
 
 A name is encoded as a [Chat Message](../protocol075.md#chat-message) is: Code
-Page 437, or UTF-8 behind the `0xff` prefix of [UTF-8 Chat](utf-8-chat.md). It
+Page 437, or UTF-8 behind the `0xff` prefix of UTF-8 Chat. It
 may be empty and has no length limit; a client shows as much of it as it has
 room for. Teams may share a colour or a name. Only `Teams` says who is a
 teammate; a client does not infer `SOLO` from two teams looking alike.
@@ -154,10 +150,7 @@ The score that wins: a team's, or in `SOLO` a player's. One target applies to
 all of them. Every Scores packet carries it, so a server changes it by sending
 one with no entry.
 
-A team or player reaches the target at a score at or above it. With no target,
-a client shows none.
-
-A client shows the target and never ends the game on it. The server decides the
+A client shows the target, or none at `0`, and never ends the game on it. The server decides the
 win and announces it by its own means: this extension carries no win.
 
 ### Server-set scores

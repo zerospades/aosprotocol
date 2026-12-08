@@ -139,8 +139,8 @@ sends every change. The scores in
 [Existing Player](../protocol075.md#existing-player) and
 [CTF State](../protocol075.md#ctf-state) are ignored.
 
-The score in [Player Properties](player-properties.md) is the same player score,
-its 32 bits read as signed: a server may send it either way, and a client keeps
+The score in Player Properties, extension `0x00`, is the same player score, its
+32 bits read as signed: a server may send it either way, and a client keeps
 whichever arrived last.
 
 ## Reset

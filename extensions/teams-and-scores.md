@@ -1,8 +1,7 @@
 # Teams and Scores
 
-How many teams a map is played with, their colours, names and shown events,
-player and team scores set by the server, the score that wins, and who is on the
-scoreboard.
+How many teams a map is played with, their colours and names, player and team
+scores set by the server, the score that wins, and who is on the scoreboard.
 
 | ------------: | ------------- |
 | Extension ID: | `0x37`        |
@@ -17,7 +16,7 @@ scoreboard.
 | 0      | Score        | Server -> Client | 7        |
 | 1      | Team Score   | Server -> Client | 7        |
 | 2      | Team Count   | Server -> Client | 3        |
-| 3      | Team Info    | Server -> Client | `8+name` |
+| 3      | Team Info    | Server -> Client | `7+name` |
 | 4      | Listed       | Server -> Client | 4        |
 | 5      | Target Score | Server -> Client | 6        |
 
@@ -112,18 +111,17 @@ between Map Start and State Data, and ignores it otherwise.
 
 ## Sub ID 3: Team Info
 
-Gives one team its colour, name and shown events.
+Gives one team its colour and name.
 
-| Field Name    | Field Type | Example | Notes                                     |
-|---------------|------------|---------|-------------------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                            |
-| Sub Packet ID | UByte      | `3`     | Always `3` for this sub-packet.           |
-| Team ID       | UByte      | `2`     | One of the map's teams.                   |
-| Blue          | UByte      | `0`     |                                           |
-| Green         | UByte      | `0`     |                                           |
-| Red           | UByte      | `255`   |                                           |
-| Events        | UByte      | `0`     | Bitmask, see [Team Events](#team-events). |
-| Name          | String     | `"Red"` | NUL-terminated.                           |
+| Field Name    | Field Type | Example | Notes                           |
+|---------------|------------|---------|---------------------------------|
+| Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
+| Sub Packet ID | UByte      | `3`     | Always `3` for this sub-packet. |
+| Team ID       | UByte      | `2`     | One of the map's teams.         |
+| Blue          | UByte      | `0`     |                                 |
+| Green         | UByte      | `0`     |                                 |
+| Red           | UByte      | `255`   |                                 |
+| Name          | String     | `"Red"` | NUL-terminated.                 |
 
 The name is encoded as a [Chat Message](../protocol075.md#chat-message) is: Code
 Page 437, or UTF-8 behind the `0xff` prefix of [UTF-8 Chat](utf-8-chat.md). It
@@ -136,31 +134,13 @@ a client does not infer `SOLO` from two teams looking alike.
 
 ### Defined teams
 
-Every team has a colour, a name and events. Teams `0` and `1` take their colour
-and name from State Data and start with events `0`; a Team Info for either
-overrides them, in whichever order the two arrive, until the next Map Start.
-Every other team of the map gets its Team Info in step 1 of the
-[Sequence](#sequence), before any player can be in it; until it does, a client
-gives it a colour and name of its own choosing and events `0`. A server refuses
+Every team has a colour and a name. Teams `0` and `1` take theirs from State
+Data; a Team Info for either overrides them, in whichever order the two arrive,
+until the next Map Start. Every other team of the map gets its Team Info in
+step 1 of the [Sequence](#sequence), before any player can be in it; until it
+does, a client gives it a colour and name of its own choosing. A server refuses
 a [Change Team](../protocol075.md#change-team) to a team the map does not have,
 leaving the player where they were.
-
-### Team Events
-
-Which events a client shows about a team's players. A set bit hides them; `0`
-shows everything.
-
-| Bit | Name            | Hides                                                                                                        |
-|-----|-----------------|--------------------------------------------------------------------------------------------------------------|
-| 0   | `HIDE_PRESENCE` | Join and leave notifications for a player of the team, and a team change between two teams that both hide presence. |
-| 1   | `HIDE_KILLFEED` | The kill feed line of a [Kill Action](../protocol075.md#kill-action) whose killer or victim is of the team.  |
-| 2-7 | reserved        | Sent as `0`, ignored by the client.                                                                          |
-
-Moving between a shown and a hidden team, either way, is shown. Spectators have
-no mask and count as shown.
-
-The mask never hides what a client is shown about its own player: its own join,
-kills and deaths are shown whatever its team's mask.
 
 ## Sub ID 4: Listed
 
@@ -175,10 +155,9 @@ player is listed.
 | Listed        | UByte      | `0`     | `0` off the scoreboard. Any other value on. |
 
 A player off the scoreboard is left out of it and of any count of players it
-shows, and no join, team change or leave notification is shown for them,
-whatever their team's [events](#team-events). Their kills and deaths still reach
-the kill feed, as their team's events allow. They are drawn, heard and hit as
-any other player, and their scores are still sent.
+shows, and no join, team change or leave notification is shown for them. Their
+kills and deaths still reach the kill feed. They are drawn, heard and hit as any
+other player, and their scores are still sent.
 
 Listed is about a player id, not a player the client knows: a client keeps it
 for an id it has not seen yet, which is how step 1 of the

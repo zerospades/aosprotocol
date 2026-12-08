@@ -16,13 +16,15 @@ scores set by the server, and the score that wins.
 | 0      | Teams  | Server -> Client | `4+entries` |
 | 1      | Scores | Server -> Client | `8+5n`      |
 
+`n` is the team entries plus the player entries.
+
 ## Sequence
 
 A client joining, or reloading after [Map Start](../protocol075.md#map-start-075),
 receives, in this order:
 
-1. before the first [Existing Player](../protocol075.md#existing-player): the
-   [Teams packet](#sub-id-0-teams);
+1. before the first [Existing Player](../protocol075.md#existing-player), when
+   the extension is negotiated by then: the [Teams packet](#sub-id-0-teams);
 2. the base protocol's Existing Player for every player, then
    [State Data](../protocol075.md#state-data);
 3. after State Data: one [Scores packet](#sub-id-1-scores) with the target and
@@ -34,7 +36,8 @@ effect at once.
 
 The extension may be negotiated after State Data has gone. The server then
 sends both packets as soon as it is, and a client applies a Teams packet
-whenever it arrives.
+whenever it arrives. On negotiating the extension, a client sets every score
+and the target to `0`.
 
 ## Sub ID 0: Teams
 
@@ -83,6 +86,14 @@ may be empty and has no length limit; a client shows as much of it as it has
 room for. Teams may share a colour or a name. Only `Teams` says who is a
 teammate; a client does not infer `SOLO` from two teams looking alike.
 
+### Joining a team
+
+A player may join any listed team, or the spectators. A client offers them all
+in its team menu, team `0` alone in `SOLO`, and asks for one with the base
+protocol's [Existing Player](../protocol075.md#existing-player) or
+[Change Team](../protocol075.md#change-team). Unlisted teams are the server's
+to fill: a client does not offer them.
+
 ### Unlisted teams
 
 A player on an unlisted team is a player like any other: drawn, heard, hit and
@@ -90,14 +101,18 @@ in the kill feed. But the scoreboard leaves them out, and a client shows no join
 message for a [Create Player](../protocol075.md#create-player) that puts them
 on such a team and no leave message for their
 [Player Left](../protocol075.md#player-left). A move to a listed team is shown
-as any join.
+as any join, and a client always shows its own player's.
+
+An unlisted team has scores as any other: a client keeps them and does not
+show them.
 
 ### Clients without the extension
 
 A client that did not negotiate the extension knows two teams. On a map with
 more, the server keeps it on the spectators, sends it no World Update and
-nothing about another player, takes no action from it, and tells it in chat to
-update.
+nothing about another player, does not let it join a team, and tells it in
+chat to update. In `SOLO` such a client would see every player as a teammate,
+so a server may hold it the same way.
 
 ### `SOLO`
 

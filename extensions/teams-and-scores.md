@@ -85,6 +85,10 @@ The extension supports up to 254 teams, `0` to `253`; `255` stays the
 spectators. A client that negotiates it accepts any Team Count from `0` to
 `254`. How its scoreboard lays out many teams is its own choice.
 
+More teams do not mean more players. The limit stays the base protocol's 32,
+ids `0` to `31`, unless the client also negotiated
+[Player Limit](player-limit.md).
+
 Every player is on one of the map's teams, or on `255` as a spectator; a client
 treats a player on any other team as a spectator. Who can hurt whom stays the
 server's choice. In `SOLO` they are on team `0`, which gives them its colour and

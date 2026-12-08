@@ -106,10 +106,11 @@ show them.
 
 ### Clients without the extension
 
-A client that did not negotiate the extension knows two teams. On a map with
-more, the server keeps it on the spectators, sends it no World Update and
-nothing about another player, does not let it join a team, and tells it in
-chat to update. In `SOLO` such a client would see every player as a teammate,
+A client that did not negotiate the extension knows two teams. A server may
+show it a map with more as two, sending it one of teams `0` and `1` for every
+player. Otherwise the server keeps it on the spectators, sends it no World
+Update and nothing about another player, does not let it join a team, and
+tells it in chat to update. In `SOLO` such a client would see every player as a teammate,
 so a server may hold it the same way.
 
 ### `SOLO`

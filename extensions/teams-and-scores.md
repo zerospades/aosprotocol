@@ -91,10 +91,14 @@ the base protocol's 32, ids `0` to `31`, however many teams there are.
 
 Every player is on one of the map's teams, or on `255` as a spectator. A client
 treats a player on any other team as a spectator, but leaves them off the
-scoreboard and shows no join or leave notification for them. Who can hurt whom
-stays the server's choice. In `SOLO` they are on team `0`, which gives them its colour and
-nothing else: a client treats every other player as an enemy, with no teammate
-name tag or map marker, and team chat reaches whom the server chooses.
+scoreboard and shows no join or leave notification for them. Spectators on
+`255` are the exception: their joins and leaves are shown as in the base
+protocol.
+
+Who can hurt whom stays the server's choice. In `SOLO` every player is on team
+`0`, which gives them its colour and nothing else: a client treats every other
+player as an enemy, with no teammate name tag or map marker, and team chat
+reaches whom the server chooses.
 
 Objectives stay the base protocol's, between teams `0` and `1`, so only a map
 of two teams or more has them. A team past `1` holds no intel and captures no

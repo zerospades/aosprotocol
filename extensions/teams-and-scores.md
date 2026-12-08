@@ -23,10 +23,10 @@ scores set by the server, and the score that wins.
 A client joining, or reloading after [Map Start](../protocol075.md#map-start-075),
 receives, in this order:
 
-1. before the first [Existing Player](../protocol075.md#existing-player), when
-   the extension is negotiated by then: the [Teams packet](#sub-id-0-teams);
-2. the base protocol's Existing Player for every player, then
-   [State Data](../protocol075.md#state-data);
+1. before [State Data](../protocol075.md#state-data) and any
+   [Existing Player](../protocol075.md#existing-player), when the extension is
+   negotiated by then: the [Teams packet](#sub-id-0-teams);
+2. the base protocol's Existing Player for every player, then State Data;
 3. after State Data: one [Scores packet](#sub-id-1-scores) with the target and
    every player and team score not at `0`.
 
@@ -35,9 +35,9 @@ only the Scores packet is sent, when a score or the target changes, and takes
 effect at once.
 
 The extension may be negotiated after State Data has gone. The server then
-sends both packets as soon as it is, and a client applies a Teams packet
-whenever it arrives. On negotiating the extension, a client sets every score
-and the target to `0`.
+sends what steps 1 and 3 would have, as soon as it is, and a client applies a
+Teams packet whenever it arrives. On negotiating the extension, before any of
+its packets, a client sets every score and the target to `0`.
 
 ## Sub ID 0: Teams
 
@@ -92,7 +92,9 @@ A player may join any listed team, or the spectators. A client offers them all
 in its team menu, team `0` alone in `SOLO`, and asks for one with the base
 protocol's [Existing Player](../protocol075.md#existing-player) or
 [Change Team](../protocol075.md#change-team). Unlisted teams are the server's
-to fill: a client does not offer them.
+to fill: a client does not offer them, and a server grants no request for one
+or for a team without an entry, whoever asks. Where that player goes instead is
+the server's choice.
 
 ### Unlisted teams
 
@@ -164,7 +166,7 @@ A client never changes a score itself, on
 [Kill Action](../protocol075.md#kill-action) or any other packet. The server
 sends every change. The scores in
 [Existing Player](../protocol075.md#existing-player) and
-[CTF State](../protocol075.md#ctf-state) are ignored.
+[CTF State](../protocol075.md#ctf-state), and its capture limit, are ignored.
 
 The score in Player Properties, extension `0x00`, is the same player score, its
 32 bits read as signed: a server may send it either way, and a client keeps

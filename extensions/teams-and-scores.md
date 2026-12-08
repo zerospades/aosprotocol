@@ -11,13 +11,10 @@ scores set by the server, and the score that wins.
 
 ### Sub Packets:
 
-| Sub ID | Name         | Direction        | Size     |
-|--------|--------------|------------------|----------|
-| 0      | Score        | Server -> Client | 7        |
-| 1      | Team Score   | Server -> Client | 7        |
-| 2      | Team Count   | Server -> Client | 3        |
-| 3      | Team Info    | Server -> Client | `7+name` |
-| 4      | Target Score | Server -> Client | 6        |
+| Sub ID | Name   | Direction        | Size     |
+|--------|--------|------------------|----------|
+| 0      | Teams  | Server -> Client | variable |
+| 1      | Scores | Server -> Client | `7+5n`   |
 
 ## Sequence
 
@@ -25,55 +22,38 @@ A client joining, or reloading after [Map Start](../protocol075.md#map-start-075
 receives, in this order:
 
 1. before the first [Existing Player](../protocol075.md#existing-player): the
-   [Team Count](#sub-id-2-team-count) and a
-   [Team Info](#sub-id-3-team-info) for every team past `1` and every override
-   of `0` or `1`;
+   [Teams](#sub-id-0-teams);
 2. the base protocol's Existing Player for every player, then
    [State Data](../protocol075.md#state-data);
-3. after State Data: the [Target Score](#sub-id-4-target-score), and a
-   [Score](#sub-id-0-score) and a [Team Score](#sub-id-1-team-score) for every
-   player and team not at `0`.
+3. after State Data: one [Scores](#sub-id-1-scores) with the target and every
+   player and team score not at `0`.
 
-The server leaves out anything at its default. A client that holds packets back
-while the map loads keeps them in the order they arrived; "before" and "after"
-above are that order. During the game every packet but the Team Count is sent
-when what it carries changes, and takes effect at once.
+The server leaves out a packet that would carry only defaults. A client that
+holds packets back while the map loads keeps them in the order they arrived;
+"before" and "after" above are that order. During the game only Scores is sent,
+when a score or the target changes, and takes effect at once.
 
-## Sub ID 0: Score
+## Sub ID 0: Teams
 
-One player's score.
+How many teams the map is played with, and the colour and name of each. Without
+one, the map has the base protocol's two teams, with the colours and names of
+[State Data](../protocol075.md#state-data).
 
-| Field Name    | Field Type | Example | Notes                           |
-|---------------|------------|---------|---------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
-| Sub Packet ID | UByte      | `0`     | Always `0` for this sub-packet. |
-| Player ID     | UByte      | `0`     |                                 |
-| Score         | LE Int     | `7`     | Signed, absolute.               |
+| Field Name    | Field Type | Example | Notes                            |
+|---------------|------------|---------|----------------------------------|
+| Packet ID     | UByte      | `0x77`  | Always `0x77`.                   |
+| Sub Packet ID | UByte      | `0`     | Always `0` for this sub-packet.  |
+| Teams         | UByte      | `3`     | See below.                       |
+| Team entries  | Team[]     |         | `Teams` of them, team `0` first. |
 
-## Sub ID 1: Team Score
+Each team entry:
 
-One team's score, in any game mode.
-
-| Field Name    | Field Type | Example | Notes                           |
-|---------------|------------|---------|---------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
-| Sub Packet ID | UByte      | `1`     | Always `1` for this sub-packet. |
-| Team ID       | UByte      | `0`     |                                 |
-| Score         | LE Int     | `3`     | Signed, absolute.               |
-
-A client ignores a Score for a player it does not know and a Team Score for a
-team the map does not have.
-
-## Sub ID 2: Team Count
-
-How many teams the map is played with. Without one, it is `2`, as in the base
-protocol.
-
-| Field Name    | Field Type | Example | Notes                           |
-|---------------|------------|---------|---------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
-| Sub Packet ID | UByte      | `2`     | Always `2` for this sub-packet. |
-| Teams         | UByte      | `2`     | See below.                      |
+| Field Name | Field Type | Example | Notes           |
+|------------|------------|---------|-----------------|
+| Blue       | UByte      | `0`     |                 |
+| Green      | UByte      | `0`     |                 |
+| Red        | UByte      | `255`   |                 |
+| Name       | String     | `"Red"` | NUL-terminated. |
 
 | Teams     | Game                                                                             |
 |-----------|----------------------------------------------------------------------------------|
@@ -82,8 +62,23 @@ protocol.
 | `255`     | Reserved for a later version: never sent. A client ignores the packet.           |
 
 The extension supports up to 254 teams, `0` to `253`; `255` stays the
-spectators. A client that negotiates it accepts any Team Count from `0` to
-`254`. How its scoreboard lays out many teams is its own choice.
+spectators. A client that negotiates it accepts any count from `0` to `254`.
+How its scoreboard lays out many teams is its own choice.
+
+The packet lists every team, `0` and `1` included, and their colours and names
+replace those of State Data, which arrives later. In `SOLO` it has no entry, and
+team `0` keeps the colour State Data gives it. A client ignores a Teams that
+ends before its last entry.
+
+A name is encoded as a [Chat Message](../protocol075.md#chat-message) is: Code
+Page 437, or UTF-8 behind the `0xff` prefix of [UTF-8 Chat](utf-8-chat.md). It
+is not limited to the 10 characters of State Data, and may be empty. Teams may
+share a colour or a name. Only the count says who is a teammate; a client does
+not infer `SOLO` from two teams looking alike.
+
+Teams holds for the whole map: count, colours and names do not change until the
+next Map Start. A client takes one only if it arrives between Map Start and
+State Data, and ignores it otherwise.
 
 This extension allows more than 32 players only when
 [Player Limit](player-limit.md) is negotiated too. Without it the limit stays
@@ -93,7 +88,8 @@ Every player is on one of the map's teams, or on `255` as a spectator. A client
 treats a player on any other team as a spectator, but leaves them off the
 scoreboard and shows no join or leave notification for them. Spectators on
 `255` are the exception: their joins and leaves are shown as in the base
-protocol.
+protocol. A server refuses a [Change Team](../protocol075.md#change-team) from
+a client to a team the map does not have, leaving the player where they were.
 
 Who can hurt whom stays the server's choice. In `SOLO` every player is on team
 `0`, which gives them its colour and nothing else: a client treats every other
@@ -114,65 +110,50 @@ State the base protocol requires, with no territory in TC, but no
 [Territory Capture](../protocol075.md#territory-capture) or
 [Progress Bar](../protocol075.md#progress-bar).
 
-The Team Count holds for the whole map. A client takes one only if it arrives
-between Map Start and State Data, and ignores it otherwise.
+## Sub ID 1: Scores
 
-## Sub ID 3: Team Info
+The target, and the scores that changed: all of them after State Data, as the
+[Sequence](#sequence) says, and only the changed ones during the game.
 
-Gives one team its colour and name.
+| Field Name     | Field Type | Example | Notes                                  |
+|----------------|------------|---------|----------------------------------------|
+| Packet ID      | UByte      | `0x77`  | Always `0x77`.                         |
+| Sub Packet ID  | UByte      | `1`     | Always `1` for this sub-packet.        |
+| Target         | LE Int     | `10`    | Signed. `0` or less: no target.        |
+| Team Scores    | UByte      | `1`     | How many team entries follow.          |
+| Team entries   | Entry[]    |         | `Team Scores` of them.                 |
+| Player entries | Entry[]    |         | Every entry left, to the packet's end. |
 
-| Field Name    | Field Type | Example | Notes                           |
-|---------------|------------|---------|---------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
-| Sub Packet ID | UByte      | `3`     | Always `3` for this sub-packet. |
-| Team ID       | UByte      | `2`     | One of the map's teams.         |
-| Blue          | UByte      | `0`     |                                 |
-| Green         | UByte      | `0`     |                                 |
-| Red           | UByte      | `255`   |                                 |
-| Name          | String     | `"Red"` | NUL-terminated.                 |
+Each entry:
 
-The name is encoded as a [Chat Message](../protocol075.md#chat-message) is: Code
-Page 437, or UTF-8 behind the `0xff` prefix of [UTF-8 Chat](utf-8-chat.md). It
-is not limited to the 10 characters of
-[State Data](../protocol075.md#state-data), and may be empty. A client ignores a
-Team Info for a team the map does not have.
+| Field Name | Field Type | Example | Notes                 |
+|------------|------------|---------|-----------------------|
+| ID         | UByte      | `0`     | Team ID or Player ID. |
+| Score      | LE Int     | `7`     | Signed, absolute.     |
 
-Teams may share a colour or a name. Only the Team Count says who is a teammate;
-a client does not infer `SOLO` from two teams looking alike.
+A score the packet does not list keeps its value. A client ignores an entry for
+a player it does not know or a team the map does not have, and a Scores that
+ends inside an entry.
 
-### Defined teams
-
-Every team has a colour and a name. Teams `0` and `1` take theirs from State
-Data; a Team Info for either overrides them, in whichever order the two arrive,
-until the next Map Start. Every other team of the map gets its Team Info in
-step 1 of the [Sequence](#sequence), before any player can be in it; until it
-does, a client gives it a colour and name of its own choosing. A server refuses
-a [Change Team](../protocol075.md#change-team) to a team the map does not have,
-leaving the player where they were.
-
-## Sub ID 4: Target Score
+### Target
 
 The score that wins: a team's, or in `SOLO` a player's. One target applies to
-all of them, in place of the capture limit in
-[CTF State](../protocol075.md#ctf-state). Without one, that capture limit
-applies in CTF, and in TC there is no target.
-
-| Field Name    | Field Type | Example | Notes                           |
-|---------------|------------|---------|---------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
-| Sub Packet ID | UByte      | `4`     | Always `4` for this sub-packet. |
-| Target        | LE Int     | `10`    | Signed. `0` or less: no target. |
+all of them. Every Scores carries it, so a server changes it by sending a Scores
+with no entry.
 
 A team or player reaches the target at a score at or above it. Every score
 starts at `0`, so a target of `0` or less would be reached at once; it means
-there is none instead.
+there is none instead. Until the first Scores there is none.
+
+The capture limit in [CTF State](../protocol075.md#ctf-state) is ignored: a CTF
+server sends its limit as the target.
 
 A client shows the target and never ends the game on it. The server decides the
 win and announces it as it does today: the winning flag of
 [Intel Capture](../protocol075.md#intel-capture) in CTF, and its own means, such
 as chat, otherwise. This extension carries no win.
 
-## Scores
+### Server-set scores
 
 A client never changes a score itself, on
 [Kill Action](../protocol075.md#kill-action),
@@ -189,10 +170,11 @@ source of scores.
 [Player Left](../protocol075.md#player-left) clears that player's score.
 
 [Map Start](../protocol075.md#map-start-075) clears every player and team score
-and the target, sets the Team Count back to `2` and drops every Team Info. The
-[Sequence](#sequence) that follows restores what the server still wants.
+and the target, and drops the Teams: the map is back to two teams with State
+Data's colours and names. The [Sequence](#sequence) that follows restores what
+the server still wants.
 
-[Create Player](../protocol075.md#create-player) changes none of it: scores, team
-info, team count and target all survive a respawn.
+[Create Player](../protocol075.md#create-player) changes none of it: scores,
+teams and target all survive a respawn.
 
 See [Extensions](extension.md) for how the extension is negotiated.

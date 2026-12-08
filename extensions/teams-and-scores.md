@@ -35,17 +35,19 @@ packet is sent, when a score or the target changes, and takes effect at once.
 
 ## Sub ID 0: Teams
 
-Which teams the scoreboard lists, and the colour and name of each. Without one,
-it lists the base protocol's two teams, with the colours and names of
+Every team of the map, with its colour and name, and which of them the
+scoreboard lists. Without one, the map has the base protocol's two teams, both
+listed, with the colours and names of
 [State Data](../protocol075.md#state-data). The server sends it once per map,
 in step 1 of the [Sequence](#sequence).
 
-| Field Name    | Field Type | Example | Notes                           |
-|---------------|------------|---------|---------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
-| Sub Packet ID | UByte      | `0`     | Always `0` for this sub-packet. |
-| Teams         | UByte      | `3`     | `0`–`254`, see below.           |
-| Team entries  | Team[]     |         | Team `0` first, see below.      |
+| Field Name     | Field Type | Example | Notes                                    |
+|----------------|------------|---------|------------------------------------------|
+| Packet ID      | UByte      | `0x77`  | Always `0x77`.                           |
+| Sub Packet ID  | UByte      | `0`     | Always `0` for this sub-packet.          |
+| Teams          | UByte      | `2`     | Teams on the scoreboard. `0`: `SOLO`.    |
+| Unlisted Teams | UByte      | `1`     | Teams off the scoreboard.                |
+| Team entries   | Team[]     |         | Listed teams first, from team `0`.       |
 
 Each team entry:
 
@@ -56,33 +58,32 @@ Each team entry:
 | Red        | UByte      | `255`   |                 |
 | Name       | String     | `"Red"` | NUL-terminated. |
 
-| Teams     | Game                                                                             | Entries        |
+| Teams     | Game                                                                             | Listed entries |
 |-----------|----------------------------------------------------------------------------------|----------------|
 | `0`       | `SOLO`: no teams. Every player plays for themselves; the scoreboard is one list. | One, team `0`. |
 | `1`–`254` | That many teams, `0` to `Teams`-1, each with its players and its score.          | `Teams`.       |
 
-The teams with an entry are the listed teams. Their colours and names replace
-those of State Data, which arrives later. A client that negotiates the
-extension accepts any count; how its scoreboard lays out many teams is its own
-choice.
+The unlisted teams follow, with the next ids, one entry each. There are at most
+254 entries, teams `0` to `253`; `255` stays the spectators, as in the base
+protocol. A server puts a player only on a team with an entry, or on `255`.
+
+The colours and names of the entries replace those of State Data, which arrives
+later. A client that negotiates the extension accepts any count; how its
+scoreboard lays out many teams is its own choice.
 
 A name is encoded as a [Chat Message](../protocol075.md#chat-message) is: Code
 Page 437, or UTF-8 behind the `0xff` prefix of [UTF-8 Chat](utf-8-chat.md). It
 may be empty and has no length limit; a client shows as much of it as it has
-room for. Teams may share a colour or a name. Only the count says who is a
+room for. Teams may share a colour or a name. Only `Teams` says who is a
 teammate; a client does not infer `SOLO` from two teams looking alike.
 
 ### Unlisted teams
 
-Team `255` stays the spectators, as in the base protocol. A player on any other
-team without an entry is a player like any other: drawn, heard, hit and in the
-kill feed. But the scoreboard leaves them out, and a client shows no join
+A player on an unlisted team is a player like any other: drawn, heard, hit and
+in the kill feed. But the scoreboard leaves them out, and a client shows no join
 message for a [Create Player](../protocol075.md#create-player) that puts them
 on such a team and no leave message for their
 [Player Left](../protocol075.md#player-left).
-
-Unlisted teams `0` and `1` keep the colour and name of State Data; any other
-gets a colour and name of the client's choosing.
 
 ### `SOLO`
 
@@ -143,7 +144,7 @@ a server may send it either way, and a client keeps whichever arrived last.
 [Player Left](../protocol075.md#player-left) clears that player's score.
 
 [Map Start](../protocol075.md#map-start-075) clears every player and team score
-and the target, and drops the Teams packet: the scoreboard is back to two teams
+and the target, and drops the Teams packet: the map is back to two listed teams
 with State Data's colours and names. The [Sequence](#sequence) that follows
 restores what the server still wants.
 

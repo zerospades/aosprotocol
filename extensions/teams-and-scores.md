@@ -32,13 +32,18 @@ The server leaves out a packet that would carry only defaults. During the game
 only the Scores packet is sent, when a score or the target changes, and takes
 effect at once.
 
+The extension may be negotiated after State Data has gone. The server then
+sends both packets as soon as it is, and a client applies a Teams packet
+whenever it arrives.
+
 ## Sub ID 0: Teams
 
 Every team of the map, with its colour and name, and which of them the
 scoreboard lists. Without one, the map has the base protocol's two teams, both
 listed, with the colours and names of
 [State Data](../protocol075.md#state-data). The server sends it once per map,
-in step 1 of the [Sequence](#sequence).
+as the [Sequence](#sequence) says: teams do not change until the next Map
+Start.
 
 | Field Name     | Field Type | Example | Notes                                 |
 |----------------|------------|---------|---------------------------------------|
@@ -68,8 +73,8 @@ protocol. A server puts a player only on a team with an entry, or on `255`; a
 client treats a player on any other team as on an unlisted team, with a colour
 of its choosing.
 
-The colours and names of the entries replace those of State Data, which arrives
-later. A client that negotiates the extension accepts any count; how its
+The colours and names of the entries replace those of State Data, whichever
+arrives first. A client that negotiates the extension accepts any count; how its
 scoreboard lays out many teams is its own choice.
 
 A name is encoded as a [Chat Message](../protocol075.md#chat-message) is: Code
@@ -86,6 +91,13 @@ message for a [Create Player](../protocol075.md#create-player) that puts them
 on such a team and no leave message for their
 [Player Left](../protocol075.md#player-left). A move to a listed team is shown
 as any join.
+
+### Clients without the extension
+
+A client that did not negotiate the extension knows two teams. On a map with
+more, the server keeps it on the spectators, sends it no World Update and
+nothing about another player, takes no action from it, and tells it in chat to
+update.
 
 ### `SOLO`
 
@@ -116,8 +128,8 @@ Each entry:
 | ID         | UByte      | `0`     | Team ID or Player ID. |
 | Score      | LE Int     | `7`     | Signed, absolute.     |
 
-A score the packet does not list keeps its value. A client ignores an entry for
-a player it does not know.
+A score the packet does not list keeps its value. A score belongs to a player
+id: a client keeps the one it gets for an id it has not seen yet.
 
 ### Target
 

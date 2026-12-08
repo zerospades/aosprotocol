@@ -11,10 +11,10 @@ scores set by the server, and the score that wins.
 
 ### Sub Packets:
 
-| Sub ID | Name   | Direction        | Size     |
-|--------|--------|------------------|----------|
-| 0      | Teams  | Server -> Client | variable |
-| 1      | Scores | Server -> Client | `8+5n`   |
+| Sub ID | Name   | Direction        | Size        |
+|--------|--------|------------------|-------------|
+| 0      | Teams  | Server -> Client | `4+entries` |
+| 1      | Scores | Server -> Client | `8+5n`      |
 
 ## Sequence
 
@@ -28,10 +28,9 @@ receives, in this order:
 3. after State Data: one [Scores packet](#sub-id-1-scores) with the target and
    every player and team score not at `0`.
 
-The server leaves out a packet that would carry only defaults. A client that
-holds packets back while the map loads keeps them in the order they arrived;
-"before" and "after" above are that order. During the game only the Scores
-packet is sent, when a score or the target changes, and takes effect at once.
+The server leaves out a packet that would carry only defaults. During the game
+only the Scores packet is sent, when a score or the target changes, and takes
+effect at once.
 
 ## Sub ID 0: Teams
 
@@ -41,13 +40,13 @@ listed, with the colours and names of
 [State Data](../protocol075.md#state-data). The server sends it once per map,
 in step 1 of the [Sequence](#sequence).
 
-| Field Name     | Field Type | Example | Notes                                    |
-|----------------|------------|---------|------------------------------------------|
-| Packet ID      | UByte      | `0x77`  | Always `0x77`.                           |
-| Sub Packet ID  | UByte      | `0`     | Always `0` for this sub-packet.          |
-| Teams          | UByte      | `2`     | Teams on the scoreboard. `0`: `SOLO`.    |
-| Unlisted Teams | UByte      | `1`     | Teams off the scoreboard.                |
-| Team entries   | Team[]     |         | Listed teams first, from team `0`.       |
+| Field Name     | Field Type | Example | Notes                                 |
+|----------------|------------|---------|---------------------------------------|
+| Packet ID      | UByte      | `0x77`  | Always `0x77`.                        |
+| Sub Packet ID  | UByte      | `0`     | Always `0` for this sub-packet.       |
+| Teams          | UByte      | `2`     | Teams on the scoreboard. `0`: `SOLO`. |
+| Unlisted Teams | UByte      | `1`     | Teams off the scoreboard.             |
+| Team entries   | Team[]     |         | Listed teams first, from team `0`.    |
 
 Each team entry:
 
@@ -65,7 +64,9 @@ Each team entry:
 
 The unlisted teams follow, with the next ids, one entry each. There are at most
 254 entries, teams `0` to `253`; `255` stays the spectators, as in the base
-protocol. A server puts a player only on a team with an entry, or on `255`.
+protocol. A server puts a player only on a team with an entry, or on `255`; a
+client treats a player on any other team as on an unlisted team, with a colour
+of its choosing.
 
 The colours and names of the entries replace those of State Data, which arrives
 later. A client that negotiates the extension accepts any count; how its
@@ -83,13 +84,15 @@ A player on an unlisted team is a player like any other: drawn, heard, hit and
 in the kill feed. But the scoreboard leaves them out, and a client shows no join
 message for a [Create Player](../protocol075.md#create-player) that puts them
 on such a team and no leave message for their
-[Player Left](../protocol075.md#player-left).
+[Player Left](../protocol075.md#player-left). A move to a listed team is shown
+as any join.
 
 ### `SOLO`
 
-The players on team `0` take its colour and nothing else: a client treats every
-other player as an enemy, with no teammate name tag or map marker. Who can hurt
-whom stays the server's choice, as with any count.
+The players on team `0` take its colour and nothing else: to each of them every
+other player is an enemy, with no teammate name tag or map marker. An unlisted
+team is still a team: its players are teammates. Who can hurt whom stays the
+server's choice, as with any count.
 
 ## Sub ID 1: Scores
 
@@ -123,7 +126,7 @@ all of them. Every Scores packet carries it, so a server changes it by sending
 one with no entry.
 
 A team or player reaches the target at a score at or above it. With no target,
-a client shows what it would without this extension.
+a client shows none.
 
 A client shows the target and never ends the game on it. The server decides the
 win and announces it by its own means: this extension carries no win.
@@ -136,8 +139,9 @@ sends every change. The scores in
 [Existing Player](../protocol075.md#existing-player) and
 [CTF State](../protocol075.md#ctf-state) are ignored.
 
-The score in [Player Properties](player-properties.md) is the same player score:
-a server may send it either way, and a client keeps whichever arrived last.
+The score in [Player Properties](player-properties.md) is the same player score,
+its 32 bits read as signed: a server may send it either way, and a client keeps
+whichever arrived last.
 
 ## Reset
 

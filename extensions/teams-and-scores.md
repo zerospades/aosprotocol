@@ -32,11 +32,11 @@ negotiated by then. Otherwise both packets go as soon as it is: a client
 applies a Teams packet whenever it arrives. On negotiating the extension,
 before any of its packets, a client sets every score and the target to `0`.
 
-A server that told the client of a player on another team than his own, before
-the extension was negotiated, sends that player again on his team right after
-the Teams packet: with [Create Player](../protocol075.md#create-player), or at
-his spawn if he is dead. It does not wait for a living player's next spawn:
-until then the client would list him on the wrong team.
+If the server sent the client an
+[Existing Player](../protocol075.md#existing-player) with a team other than the
+one that player is on, it sends that Existing Player again, with his team,
+right after the Teams packet. A client replaces the player it had and shows no
+join message.
 
 During the game only the Scores packet is sent, when a score or the target
 changes, and takes effect at once.

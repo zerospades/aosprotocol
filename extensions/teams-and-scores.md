@@ -1,7 +1,7 @@
 # Teams and Scores
 
 How many teams a map is played with, their colours and names, player and team
-scores set by the server, the score that wins, and who is on the scoreboard.
+scores set by the server, and the score that wins.
 
 | ------------: | ------------- |
 | Extension ID: | `0x37`        |
@@ -17,8 +17,7 @@ scores set by the server, the score that wins, and who is on the scoreboard.
 | 1      | Team Score   | Server -> Client | 7        |
 | 2      | Team Count   | Server -> Client | 3        |
 | 3      | Team Info    | Server -> Client | `7+name` |
-| 4      | Listed       | Server -> Client | 4        |
-| 5      | Target Score | Server -> Client | 6        |
+| 4      | Target Score | Server -> Client | 6        |
 
 ## Sequence
 
@@ -26,12 +25,12 @@ A client joining, or reloading after [Map Start](../protocol075.md#map-start-075
 receives, in this order:
 
 1. before the first [Existing Player](../protocol075.md#existing-player): the
-   [Team Count](#sub-id-2-team-count), a [Team Info](#sub-id-3-team-info) for
-   every team past `1` and every override of `0` or `1`, and a
-   [Listed](#sub-id-4-listed) for every player off the scoreboard;
+   [Team Count](#sub-id-2-team-count) and a
+   [Team Info](#sub-id-3-team-info) for every team past `1` and every override
+   of `0` or `1`;
 2. the base protocol's Existing Player for every player, then
    [State Data](../protocol075.md#state-data);
-3. after State Data: the [Target Score](#sub-id-5-target-score), and a
+3. after State Data: the [Target Score](#sub-id-4-target-score), and a
    [Score](#sub-id-0-score) and a [Team Score](#sub-id-1-team-score) for every
    player and team not at `0`.
 
@@ -142,33 +141,7 @@ does, a client gives it a colour and name of its own choosing. A server refuses
 a [Change Team](../protocol075.md#change-team) to a team the map does not have,
 leaving the player where they were.
 
-## Sub ID 4: Listed
-
-Puts a player on the scoreboard or takes them off it. Until the first one, every
-player is listed.
-
-| Field Name    | Field Type | Example | Notes                                       |
-|---------------|------------|---------|---------------------------------------------|
-| Packet ID     | UByte      | `0x77`  | Always `0x77`.                              |
-| Sub Packet ID | UByte      | `4`     | Always `4` for this sub-packet.             |
-| Player ID     | UByte      | `0`     |                                             |
-| Listed        | UByte      | `0`     | `0` off the scoreboard. Any other value on. |
-
-A player off the scoreboard is left out of it and of any count of players it
-shows, and no join, team change or leave notification is shown for them. Their
-kills and deaths still reach the kill feed. They are drawn, heard and hit as any
-other player, and their scores are still sent.
-
-Listed is about a player id, not a player the client knows: a client keeps it
-for an id it has not seen yet, which is how step 1 of the
-[Sequence](#sequence) can send it before Existing Player.
-
-For a player joining during the game, the server sends Listed before the
-[Existing Player](../protocol075.md#existing-player) or
-[Create Player](../protocol075.md#create-player) that introduces them, so the
-join is quiet. A client always lists its own player.
-
-## Sub ID 5: Target Score
+## Sub ID 4: Target Score
 
 The score that wins: a team's, or in `SOLO` a player's. One target applies to
 all of them, in place of the capture limit in
@@ -178,7 +151,7 @@ applies in CTF, and in TC there is no target.
 | Field Name    | Field Type | Example | Notes                           |
 |---------------|------------|---------|---------------------------------|
 | Packet ID     | UByte      | `0x77`  | Always `0x77`.                  |
-| Sub Packet ID | UByte      | `5`     | Always `5` for this sub-packet. |
+| Sub Packet ID | UByte      | `4`     | Always `4` for this sub-packet. |
 | Target        | LE Int     | `10`    | Signed. `0` or less: no target. |
 
 A team or player reaches the target at a score at or above it. Every score
@@ -204,16 +177,13 @@ source of scores.
 
 ## Reset
 
-[Player Left](../protocol075.md#player-left) clears that player's score and
-lists the id again, after the leave is handled, so an unlisted player leaves
-silently.
+[Player Left](../protocol075.md#player-left) clears that player's score.
 
 [Map Start](../protocol075.md#map-start-075) clears every player and team score
-and the target, sets the Team Count back to `2`, drops every Team Info, and
-lists every player again. The [Sequence](#sequence) that follows restores what
-the server still wants.
+and the target, sets the Team Count back to `2` and drops every Team Info. The
+[Sequence](#sequence) that follows restores what the server still wants.
 
 [Create Player](../protocol075.md#create-player) changes none of it: scores, team
-info, team count, target and listing all survive a respawn.
+info, team count and target all survive a respawn.
 
 See [Extensions](extension.md) for how the extension is negotiated.

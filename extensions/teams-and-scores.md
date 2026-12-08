@@ -122,21 +122,16 @@ all of them. Every Scores packet carries it, so a server changes it by sending
 one with no entry.
 
 A team or player reaches the target at a score at or above it. With no target,
-the capture limit of [CTF State](../protocol075.md#ctf-state) applies in CTF,
-and nothing in TC.
+a client shows what it would without this extension.
 
 A client shows the target and never ends the game on it. The server decides the
-win and announces it as it does today: the winning flag of
-[Intel Capture](../protocol075.md#intel-capture) in CTF, and its own means, such
-as chat, otherwise. This extension carries no win.
+win and announces it by its own means: this extension carries no win.
 
 ### Server-set scores
 
 A client never changes a score itself, on
-[Kill Action](../protocol075.md#kill-action),
-[Intel Capture](../protocol075.md#intel-capture),
-[Territory Capture](../protocol075.md#territory-capture) or any other event. The
-server sends every change. The scores in
+[Kill Action](../protocol075.md#kill-action) or any other packet. The server
+sends every change. The scores in
 [Existing Player](../protocol075.md#existing-player) and
 [CTF State](../protocol075.md#ctf-state) are ignored.
 

@@ -32,7 +32,10 @@ negotiated by then. Otherwise both packets go as soon as it is: a client
 applies a Teams packet whenever it arrives. On negotiating the extension,
 before any of its packets, a client sets every score and the target to `0`.
 
-If the server sent the client an
+<!-- FIXME: a server that negotiates before it sends any Existing Player
+     needs none of this; drop it once servers do. -->
+When the extension is negotiated late, the correction is the server's
+responsibility: if it sent the client an
 [Existing Player](../protocol075.md#existing-player) with a team other than the
 one that player is on, it sends that Existing Player again, with his team,
 right after the Teams packet. A client replaces the player it had and shows no

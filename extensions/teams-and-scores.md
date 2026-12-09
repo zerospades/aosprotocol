@@ -26,18 +26,16 @@ sends the [Teams packet](#sub-id-0-teams), and after
 [Scores packet](#sub-id-1-scores) with the target and every player and team
 score not at `0`. It leaves out a packet that would carry only defaults.
 
-The Teams packet goes before State Data and any
-[Existing Player](../protocol075.md#existing-player) when the extension is
-negotiated by then. Otherwise both packets go as soon as it is: a client
-applies a Teams packet whenever it arrives. On negotiating the extension,
-before any of its packets, a client sets every score and the target to `0`.
+A server negotiates the extension before it sends State Data or any
+[Existing Player](../protocol075.md#existing-player), and sends the Teams
+packet before both. On negotiating the extension, before any of its packets, a
+client sets every score and the target to `0`.
 
-<!-- FIXME: a server that negotiates before it sends any Existing Player
-     needs none of this; drop it once servers do. -->
-When the extension is negotiated late, the correction is the server's
-responsibility: if it sent the client an
-[Existing Player](../protocol075.md#existing-player) with a team other than the
-one that player is on, it sends that Existing Player again, with his team,
+A server need not wait for a client that does not answer. If the extension is
+negotiated after State Data, both packets go as soon as it is: a client applies
+a Teams packet whenever it arrives. The correction is then the server's
+responsibility: if it sent the client an Existing Player with a team other than
+the one that player is on, it sends that Existing Player again, with his team,
 right after the Teams packet. A client replaces the player it had and shows no
 join message.
 

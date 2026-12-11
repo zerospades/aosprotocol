@@ -3,7 +3,7 @@ Documentation and development of extensions to the Ace of Spades
 v0.75/v0.76 protocol.
 
 ## Implementations
-Active means a commit has been made in approximately the last three months.
+Active means a commit has been made in approximately the last 6 months.
 Last updated December 2026.
 
 ### Clients
@@ -27,7 +27,7 @@ Last updated December 2026.
 | Voxlap (classic) v0.75/v0.76                              |             | C/MASM   | Inactive |
 | pyspades                                                  |             | Python   | Inactive |
 | [PySnip](https://github.com/NateShoffner/PySnip)          | pyspades    | Python   | Inactive |
-| [piqueserver](https://github.com/piqueserver/piqueserver) | PySnip      | Python   | Inactive |
+| [piqueserver](https://github.com/piqueserver/piqueserver) | PySnip      | Python   | Active |
 | [horseradish](https://github.com/rzrn/horseradish)        | piqueserver | Python   | Active   |
 | [SpadesX](https://github.com/SpadesX/SpadesX)             |             | C        | Inactive |
 | [LSd](https://notaburner.mooo.com/lsd/)                   |             | C/LuaJIT | Active   |

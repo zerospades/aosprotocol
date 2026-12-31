@@ -18,7 +18,7 @@ tells what the serverlist does not: the answer comes from the server itself.
 | `game_mode`       | string |                                               |
 | `game_version`    | string | `"0.75"`                                      |
 | `extensions`      | array  | The [extensions](extensions/extension.md) the server offers, each as `[id, version]` |
-| `extensions_required` | array | Those of `extensions` a client must have to play, each as `[id, version]` with the lowest version accepted |
+| `extensions_required` | array | The ids of those a client must have to play |
 
 Every key is optional, and a client ignores those it does not know. A server
 with nothing to tell responds with `{}`. Without `extensions` the client does
@@ -40,7 +40,7 @@ client that lacks an extension is still its call.
 	"game_mode": "ctf",
 	"game_version": "0.75",
 	"extensions": [[192, 1], [193, 1]],
-	"extensions_required": [[193, 1]]
+	"extensions_required": [193]
 }
 ```
 

@@ -18,14 +18,18 @@ tells what the serverlist does not: the answer comes from the server itself.
 | `game_mode`       | string |                                               |
 | `game_version`    | string | `"0.75"`                                      |
 | `extensions`      | array  | The [extensions](extensions/extension.md) the server offers, each as `[id, version]` |
+| `extensions_required` | array | Those of `extensions` a client must have to play, each as `[id, version]` with the lowest version accepted |
 
 Every key is optional, and a client ignores those it does not know. A server
 with nothing to tell responds with `{}`. Without `extensions` the client does
-not know what the server offers; `[]` says it offers none.
+not know what the server offers; `[]` says it offers none. The same goes for
+`extensions_required`: without it the client does not know what the server
+requires.
 
-`extensions` holds what the server sends in its `ExtInfo` packet. It is a
-hint, for a client to show or filter on before joining: what is used is still
-what the two negotiate once connected.
+`extensions` holds what the server sends in its `ExtInfo` packet. Both lists
+are a hint, for a client to show or filter on before joining: what is used is
+still what the two negotiate once connected, and what the server does with a
+client that lacks an extension is still its call.
 
 ```JSON
 {
@@ -35,7 +39,8 @@ what the two negotiate once connected.
 	"map": "classicgen",
 	"game_mode": "ctf",
 	"game_version": "0.75",
-	"extensions": [[192, 1], [193, 1]]
+	"extensions": [[192, 1], [193, 1]],
+	"extensions_required": [[193, 1]]
 }
 ```
 
